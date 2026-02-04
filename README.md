@@ -15,19 +15,19 @@ A simple HTML/JavaScript application for managing Lego Robotics tournaments, fea
 ## Project Structure
 
 ```
-classic/
+lego-wards-tournament/
 ├── src/
 │   ├── index.html          # Main tournament application
+│   ├── rules.html          # Tournament rules page
 │   ├── teams.json          # Team configuration file
 │   ├── server.js           # Node.js Express server
 │   ├── beep.mp3           # Timer warning sound
-│   ├── powerdown.mp3      # Timer end sound
-│   ├── roundrobin.js      # Round-robin match generator utility
-│   ├── teams.pages        # Pages document (backup/reference)
-│   └── *.html             # Additional HTML files
+│   └── powerdown.mp3      # Timer end sound
 ├── package.json           # Node.js dependencies
+├── package-lock.json      # Dependency lock file
 ├── .npmrc                 # npm registry configuration
 ├── .gitignore             # Git ignore rules
+├── RULES.md               # Project rules and conventions
 └── README.md              # This file
 ```
 
