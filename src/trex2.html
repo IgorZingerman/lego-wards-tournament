@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Multiple Timers</title>
+    <style>
+      .grid {
+        display: grid;
+        grid-template-columns: 33%;
+        grid-template-rows: repeat(3, auto);
+        grid-gap: 1em;
+      }
+
+      header,
+      aside,
+      article,
+      footer {
+        /* background: #eaeaea; */
+        padding: 1em;
+      }
+
+      header,
+      footer {
+        grid-column: 1 / 4;
+      }
+
+      /* Demo Specific Styles */
+
+      body {
+        font-family: Arial, sans-serif;
+        padding: 1em;
+      }
+      .grid > * {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .sidebar-left,
+      .sidebar-right {
+        display: flex;
+        flex-direction: column;
+      }
+
+      #controls {
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .timer {
+        color: green;
+        font-size: 9em;
+        margin-bottom: 50px;
+        font-weight: bold;
+      }
+      .timer.green {
+        color: green;
+        font-weight: bold;
+      }
+      .timer.yellow {
+        color: yellow;
+        font-weight: bold;
+      }
+      .timer.red {
+        color: red;
+        font-weight: bold;
+      }
+
+      button {
+        cursor: pointer;
+        margin: 5px;
+        padding: 10px 20px;
+        font-size: 2em;
+      }
+
+      .bottom-row {
+        bottom: 20px;
+        display: flex;
+      }
+
+      .hide {
+        display: none;
+      }
+    </style>
+    <style id="teams-style">
+      #teams {
+        background: rgba(255, 255, 255, 0.9);
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      .team {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        margin: 15px 0;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 8px;
+      }
+
+      .team input {
+        text-align: center;
+        margin: 0 10px;
+        font-size: 16px;
+        border: 2px solid #e9ecef;
+        border-radius: 5px;
+        background: white;
+      }
+
+      #teams button {
+        margin: 0 5px;
+        padding: 8px 15px;
+        font-size: 14px;
+        border: none;
+        border-radius: 5px;
+        background: linear-gradient(145deg, #3498db, #2980b9);
+        color: white;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+      }
+
+      #teams button:hover {
+        background: linear-gradient(145deg, #3eaaf3, #3498db);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      #teams button:active {
+        transform: translateY(1px);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      }
+    </style>
+    <style id="rankings-style">
+      #rankings {
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        background: linear-gradient(
+          145deg,
+          rgba(255, 255, 255, 0.95),
+          rgba(240, 240, 240, 0.95)
+        );
+        backdrop-filter: blur(5px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      #rankings .team {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        margin: 15px 0;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border-left: 4px solid #2ecc71;
+      }
+
+      #rankings .team-score {
+        margin-left: auto;
+        font-weight: bold;
+        font-size: 1.2em;
+        color: #2c3e50;
+      }
+
+      #rankings .team-name {
+        font-size: 1.1em;
+        color: #34495e;
+      }
+
+      #rankings .position {
+        margin-right: 15px;
+        font-weight: bold;
+        color: #7f8c8d;
+      }
+
+      .ranking-1 {
+        font-size: 1.8em;
+        font-weight: 800;
+        color: #ffd700;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        padding: 10px;
+        transition: all 0.3s ease;
+      }
+
+      .ranking-2 {
+        font-size: 1.5em;
+        font-weight: 700;
+        color: #c0c0c0;
+        padding: 8px;
+        transition: all 0.3s ease;
+      }
+
+      .ranking-3 {
+        font-size: 1.3em;
+        font-weight: 600;
+        color: #cd7f32;
+        padding: 6px;
+        transition: all 0.3s ease;
+      }
+
+      .ranking-4 {
+        font-size: 1.1em;
+        font-weight: 500;
+        color: #666666;
+        padding: 5px;
+        transition: all 0.3s ease;
+      }
+
+      .ranking-5 {
+        font-size: 1em;
+        font-weight: 400;
+        color: #888888;
+        padding: 4px;
+        transition: all 0.3s ease;
+      }
+
+      .ranking-1:hover,
+      .ranking-2:hover,
+      .ranking-3:hover,
+      .ranking-4:hover,
+      .ranking-5:hover {
+        transform: translateX(5px);
+      }
+    </style>
+    <style id="matches-style">
+      .matches-table {
+        border-collapse: collapse;
+        margin: 0 auto;
+        background: white;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        margin: 1em 0;
+      }
+
+      .matches-table th,
+      .matches-table td {
+        padding: 6px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+      }
+
+      .matches-table th {
+        background-color: #f5f5f5;
+        font-weight: bold;
+      }
+
+      .matches-table tr:hover {
+        background-color: #f9f9f9;
+      }
+
+      .delete-btn {
+        background: #ff4444;
+        color: white;
+        border: none;
+        font-size: 14px;
+        margin: 0;
+        padding: 4px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+
+      .delete-btn:hover {
+        background: #cc0000;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grid">
+      <header><h1>ROBOT WARS</h1></header>
+
+      <aside class="sidebar-left">
+        <div id="rankings"></div>
+        <div class="play-order">
+          <table class="matches-table">
+            <thead>
+              <tr>
+                <th>Game #</th>
+                <th>Team 1</th>
+                <th>Team 2</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>Mango</td>
+                <td>Team Splinter</td>
+                <td>
+                  <button class="delete-btn" onclick="deleteRow(this)">
+                    ×
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>Chopped Chin</td>
+                <td>Low Taper Fades</td>
+                <td>
+                  <button class="delete-btn" onclick="deleteRow(this)">
+                    ×
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>The Chill Guys</td>
+                <td>Mango</td>
+                <td>
+                  <button class="delete-btn" onclick="deleteRow(this)">
+                    ×
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td>Team Splinter</td>
+                <td>Chopped Chin</td>
+                <td>
+                  <button class="delete-btn" onclick="deleteRow(this)">
+                    ×
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td>Low Taper Fades</td>
+                <td>The Chill Guys</td>
+                <td>
+                  <button class="delete-btn" onclick="deleteRow(this)">
+                    ×
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>6</td>
+                <td>Mango</td>
+                <td>Chopped Chin</td>
+                <td>
+                  <button class="delete-btn" onclick="deleteRow(this)">
+                    ×
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>7</td>
+                <td>Team Splinter</td>
+                <td>Low Taper Fades</td>
+                <td>
+                  <button class="delete-btn" onclick="deleteRow(this)">
+                    ×
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>8</td>
+                <td>Chopped Chin</td>
+                <td>The Chill Guys</td>
+                <td>
+                  <button class="delete-btn" onclick="deleteRow(this)">
+                    ×
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>9</td>
+                <td>Mango</td>
+                <td>Low Taper Fades</td>
+                <td>
+                  <button class="delete-btn" onclick="deleteRow(this)">
+                    ×
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>10</td>
+                <td>Team Splinter</td>
+                <td>The Chill Guys</td>
+                <td>
+                  <button class="delete-btn" onclick="deleteRow(this)">
+                    ×
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </aside>
+
+      <article>
+        <div id="controls">
+          <div id="timers">
+            <div id="timer1" class="timer">03:00</div>
+            <div id="timer1-controls">
+              <button onclick="startTimer(1)">Start</button>
+              <button onclick="stopTimer(1)">Pause</button>
+              <button onclick="restartTimer(1, 180)">Restart</button>
+            </div>
+            <div id="timer2" class="timer hide">00:45</div>
+            <div id="timer2-controls" class="hide">
+              <button onclick="startTimer(2)">Start</button>
+              <button onclick="stopTimer(2)">Pause</button>
+              <button onclick="restartTimer(2, 45)">Restart</button>
+            </div>
+            <div id="timer3" class="timer hide">00:15</div>
+            <div id="timer3-controls" class="hide">
+              <button onclick="startTimer(3)">Start</button>
+              <button onclick="stopTimer(3)">Pause</button>
+              <button onclick="restartTimer(3, 15)">Restart</button>
+            </div>
+          </div>
+          <div class="bottom-row">
+            <button onclick="showTimer(2)">45 Second Timer</button>
+            <button onclick="showTimer(3)">15 Second Timer</button>
+            <button onclick="playBeep()">Beep Sound</button>
+            <button onclick="stopSounds()">Finish Sound</button>
+          </div>
+        </div>
+      </article>
+
+      <aside class="sidebar-right">
+        <div id="teams">
+          <div class="team" data-team="Mango">
+            Mango: <button onclick="changeScore(this, -1)">-</button>
+            <input type="number" value="0" readonly />
+            <button onclick="changeScore(this, 1)">+</button>
+          </div>
+          <div class="team" data-team="Team Splinter">
+            Team Splinter: <button onclick="changeScore(this, -1)">-</button>
+            <input type="number" value="0" readonly />
+            <button onclick="changeScore(this, 1)">+</button>
+          </div>
+          <div class="team" data-team="Chopped Chin">
+            Chopped Chin: <button onclick="changeScore(this, -1)">-</button>
+            <input type="number" value="0" readonly />
+            <button onclick="changeScore(this, 1)">+</button>
+          </div>
+          <div class="team" data-team="Low Taper Fades">
+            Low Taper Fades: <button onclick="changeScore(this, -1)">-</button>
+            <input type="number" value="0" readonly />
+            <button onclick="changeScore(this, 1)">+</button>
+          </div>
+          <div class="team" data-team="The Chill Guys">
+            The Chill Guys: <button onclick="changeScore(this, -1)">-</button>
+            <input type="number" value="0" readonly />
+            <button onclick="changeScore(this, 1)">+</button>
+          </div>
+        </div>
+      </aside>
+
+      <footer>
+        <div id="sounds">
+          <audio id="beepSound">
+            <source src="beep.mp3" type="audio/mpeg" />
+          </audio>
+          <audio id="offSound">
+            <source src="powerdown.mp3" type="audio/mpeg" />
+          </audio>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      function deleteRow(btn) {
+        const row = btn.closest("tr");
+        row.remove();
+      }
+
+      function changeScore(button, delta) {
+        const input = button.parentElement.querySelector("input");
+        input.value = parseInt(input.value) + delta;
+        getRankings();
+      }
+
+      function getRankings() {
+        const teams = Array.from(document.querySelectorAll(".team")).map(
+          (team) => {
+            return {
+              name: team.getAttribute("data-team"),
+              score: parseInt(team.querySelector("input").value),
+            };
+          }
+        );
+
+        teams.sort((a, b) => b.score - a.score);
+
+        const rankings = document.getElementById("rankings");
+        rankings.innerHTML = "<h2>Rankings</h2>";
+        teams.forEach((team, index) => {
+          rankings.innerHTML += `<p class='ranking-${index + 1}'>${
+            index + 1
+          }. ${team.name}: ${team.score} points</p>`;
+        });
+      }
+      getRankings();
+
+      let timers = [
+        { id: 1, timeLeft: 180, time: 180, running: false, interval: null },
+        { id: 2, timeLeft: 45, time: 45, running: false, interval: null },
+        { id: 3, timeLeft: 15, time: 15, running: false, interval: null },
+      ];
+
+      function updateTimerDisplay(timerId) {
+        const beepSound = document.getElementById("beepSound");
+        const offSound = document.getElementById("offSound");
+
+        const timer = timers.find((t) => t.id === timerId);
+        const minutes = Math.floor(timer.timeLeft / 60)
+          .toString()
+          .padStart(2, "0");
+        const seconds = (timer.timeLeft % 60).toString().padStart(2, "0");
+
+        if (
+          (timer.time === 180 && timer.timeLeft <= 30) ||
+          (timer.time === 45 && timer.timeLeft <= 10) ||
+          (timer.time === 15 && timer.timeLeft <= 5)
+        ) {
+          document.getElementById(`timer${timerId}`).classList.add("red");
+          beepSound.play();
+        } else if (
+          (timer.time === 180 && timer.timeLeft <= 60) ||
+          (timer.time === 45 && timer.timeLeft <= 20) ||
+          (timer.time === 15 && timer.timeLeft <= 10)
+        ) {
+          document.getElementById(`timer${timerId}`).classList.add("yellow");
+        } else {
+          document.getElementById(`timer${timerId}`).classList.remove("red");
+          document.getElementById(`timer${timerId}`).classList.remove("yellow");
+        }
+        if (timer.timeLeft === 0) {
+          offSound.play();
+        }
+
+        document.getElementById(
+          `timer${timerId}`
+        ).textContent = `${minutes}:${seconds}`;
+      }
+
+      function startTimer(timerId) {
+        const timer = timers.find((t) => t.id === timerId);
+        if (!timer.running) {
+          timer.running = true;
+          timer.interval = setInterval(() => {
+            if (timer.timeLeft > 0) {
+              timer.timeLeft--;
+              updateTimerDisplay(timerId);
+            } else {
+              clearInterval(timer.interval);
+              timer.running = false;
+            }
+          }, 1000);
+        }
+      }
+
+      function stopTimer(timerId) {
+        const timer = timers.find((t) => t.id === timerId);
+        clearInterval(timer.interval);
+        timer.running = false;
+      }
+
+      function restartTimer(timerId, initialTime) {
+        const timer = timers.find((t) => t.id === timerId);
+        stopTimer(timerId);
+        timer.timeLeft = initialTime;
+        updateTimerDisplay(timerId);
+      }
+
+      function showTimer(timerId) {
+        const timer = document.getElementById(`timer${timerId}`);
+        const timerControls = document.getElementById(
+          `timer${timerId}-controls`
+        );
+        if (timer.classList.contains("hide")) {
+          timer.classList.remove("hide");
+          timerControls.classList.remove("hide");
+        } else {
+          timer.classList.add("hide");
+          timerControls.classList.add("hide");
+        }
+      }
+
+      function playBeep() {
+        const beepSound = document.getElementById("beepSound");
+        beepSound.play();
+      }
+
+      function stopSounds() {
+        // const beepSound = document.getElementById("beepSound");
+        const offSound = document.getElementById("offSound");
+        offSound.play();
+      }
+
+      timers.forEach((timer) => updateTimerDisplay(timer.id));
+    </script>
+  </body>
+</html>

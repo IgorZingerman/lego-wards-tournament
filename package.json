@@ -1,0 +1,21 @@
+{
+  "name": "lego-wars-tournament",
+  "version": "1.0.0",
+  "description": "Lego Robotics tournament management application",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js"
+  },
+  "keywords": [
+    "lego",
+    "robotics",
+    "tournament",
+    "timer"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

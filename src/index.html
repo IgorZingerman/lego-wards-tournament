@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Multiple Timers</title>
+    <style>
+      .grid {
+        display: grid;
+        grid-template-columns: 40% 60%;
+        grid-template-rows: repeat(3, auto);
+        grid-gap: 0.5em;
+        height: 100vh;
+        margin: 0;
+        padding: 0.5em;
+        box-sizing: border-box;
+      }
+
+      header,
+      aside,
+      article,
+      footer {
+        padding: 0.5em;
+      }
+
+      header,
+      footer {
+        grid-column: 1 / 3;
+      }
+
+      /* Demo Specific Styles */
+
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        font-size: 18px;
+      }
+      .grid > * {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .sidebar-left {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      article {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      #controls {
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 20px;
+        height: 100%;
+        background: #FFFFFF;
+        overflow-y: auto;
+      }
+
+      #timers {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        flex-shrink: 0;
+      }
+
+      .timer {
+        color: #00CC00; /* Web-safe green */
+        font-size: 11em;
+        margin: 20px 0;
+        font-weight: bold;
+        line-height: 1;
+        font-family: 'Courier New', monospace;
+        text-align: center;
+        padding: 30px 50px;
+        background: #FFFFFF;
+        border: 6px solid #00CC00;
+        border-radius: 20px;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3), inset 0 0 20px rgba(0, 204, 0, 0.1);
+        min-width: 400px;
+        transition: all 0.3s ease;
+        letter-spacing: 0.05em;
+      }
+      
+      .timer.green {
+        color: #00CC00; /* Web-safe green */
+        border-color: #00CC00;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3), inset 0 0 20px rgba(0, 204, 0, 0.1);
+      }
+      
+      .timer.yellow {
+        color: #FFCC00; /* Web-safe yellow */
+        border-color: #FFCC00;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3), inset 0 0 20px rgba(255, 204, 0, 0.2);
+      }
+      
+      .timer.red {
+        color: #FF0000; /* Web-safe red */
+        border-color: #FF0000;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3), inset 0 0 20px rgba(255, 0, 0, 0.2);
+        animation: pulse 1s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.02);
+        }
+      }
+
+      .timer-controls {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .timer-controls button {
+        cursor: pointer;
+        padding: 14px 28px;
+        font-weight: bold;
+        font-size: 20px;
+        border-radius: 8px;
+        border: 3px solid #333333;
+        background: #FFFFFF;
+        color: #333333;
+        min-width: 120px;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      .timer-controls button:hover {
+        background: #CCCCCC;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+      }
+
+      .timer-controls button:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      button {
+        cursor: pointer;
+        margin: 4px;
+        padding: 12px 20px;
+        font-weight: bold;
+        font-size: 18px;
+        border-radius: 6px;
+        border: 2px solid #333333;
+        background: #FFFFFF;
+        color: #333333;
+      }
+
+      button:hover {
+        background: #CCCCCC;
+      }
+
+      .bottom-row {
+        display: none; /* Hidden by default, shown when Advanced button is clicked */
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 2px solid #CCCCCC;
+        flex-shrink: 0;
+      }
+
+      .bottom-row.show {
+        display: flex;
+      }
+
+      .advanced-toggle-btn {
+        display: flex;
+        justify-content: center;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 2px solid #CCCCCC;
+        flex-shrink: 0;
+      }
+
+      #teams {
+        width: 100%;
+        margin-top: 20px;
+        flex-shrink: 0;
+      }
+
+      .hide {
+        display: none;
+      }
+    </style>
+    <style id="teams-style">
+      #teams {
+        background: #FFFFFF; /* Web-safe white */
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        border-top: 3px solid #CCCCCC;
+        display: none; /* Hidden by default */
+      }
+
+      #teams.show {
+        display: block !important; /* Show when Advanced button is clicked */
+      }
+
+      #teams h2 {
+        margin: 0 0 15px 0;
+        font-size: 28px;
+        text-align: center;
+        color: #333333;
+      }
+
+      .team {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 10px 0;
+        padding: 12px;
+        background: #CCCCCC; /* Web-safe light gray */
+        border-radius: 8px;
+        font-size: 22px;
+      }
+
+      .team input {
+        text-align: center;
+        margin: 0 8px;
+        font-size: 24px;
+        font-weight: bold;
+        width: 60px;
+        border: 2px solid #999999; /* Web-safe medium gray */
+        border-radius: 5px;
+        background: #FFFFFF; /* Web-safe white */
+        padding: 4px;
+      }
+
+      #teams button {
+        margin: 0 4px;
+        padding: 10px 18px;
+        font-size: 22px;
+        font-weight: bold;
+        border: none;
+        border-radius: 5px;
+        background: #3366CC; /* Web-safe blue */
+        color: #FFFFFF; /* Web-safe white */
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        transition: all 0.3s ease;
+        min-width: 50px;
+      }
+
+      #teams button:hover {
+        background: #3399FF; /* Web-safe lighter blue */
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      #teams button:active {
+        transform: translateY(1px);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      }
+    </style>
+    <style id="rankings-style">
+      #rankings {
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        background: #FFFFFF; /* Web-safe white */
+        border: 1px solid #CCCCCC; /* Web-safe light gray */
+        margin-bottom: 10px;
+        flex: 1;
+        overflow-y: auto;
+        min-height: 0;
+      }
+
+      #rankings h2 {
+        margin: 0 0 15px 0;
+        font-size: 32px;
+        text-align: center;
+        color: #333333;
+      }
+
+      .rules-link-header {
+        display: block;
+        text-align: center;
+        margin-bottom: 15px;
+      }
+
+      .rules-link-header a {
+        display: inline-block;
+        padding: 10px 20px;
+        font-size: 18px;
+        font-weight: bold;
+        background: #33CC66;
+        color: #FFFFFF;
+        text-decoration: none;
+        border-radius: 6px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+      }
+
+      .rules-link-header a:hover {
+        background: #66FF99;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      #rankings .team {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        margin: 8px 0;
+        padding: 8px;
+        background: #CCCCCC; /* Web-safe light gray */
+        border-radius: 8px;
+        border-left: 4px solid #33CC66; /* Web-safe green */
+      }
+
+      #rankings .team-score {
+        margin-left: auto;
+        font-weight: bold;
+        font-size: 1.2em;
+        color: #333333; /* Web-safe dark gray */
+      }
+
+      #rankings .team-name {
+        font-size: 1.1em;
+        color: #333333; /* Web-safe dark gray */
+      }
+
+      #rankings .position {
+        margin-right: 15px;
+        font-weight: bold;
+        color: #666666; /* Web-safe medium gray */
+      }
+
+      .ranking-1 {
+        font-size: 2em;
+        font-weight: 800;
+        color: #FFCC00; /* Web-safe Gold/Yellow */
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        padding: 8px;
+        margin: 4px 0;
+        transition: all 0.3s ease;
+      }
+
+      .ranking-2 {
+        font-size: 1.7em;
+        font-weight: 700;
+        color: #CCCCCC; /* Web-safe Silver */
+        padding: 6px;
+        margin: 4px 0;
+        transition: all 0.3s ease;
+      }
+
+      .ranking-3 {
+        font-size: 1.5em;
+        font-weight: 600;
+        color: #CC9966; /* Web-safe Bronze/Brown */
+        padding: 5px;
+        margin: 4px 0;
+        transition: all 0.3s ease;
+      }
+
+      .ranking-4 {
+        font-size: 1.3em;
+        font-weight: 500;
+        color: #666666; /* Web-safe Dark Gray (already safe) */
+        padding: 4px;
+        margin: 4px 0;
+        transition: all 0.3s ease;
+      }
+
+      .ranking-5 {
+        font-size: 1.2em;
+        font-weight: 400;
+        color: #999999; /* Web-safe Medium Gray */
+        padding: 4px;
+        margin: 4px 0;
+        transition: all 0.3s ease;
+      }
+
+      .ranking-1:hover,
+      .ranking-2:hover,
+      .ranking-3:hover,
+      .ranking-4:hover,
+      .ranking-5:hover {
+        transform: translateX(5px);
+      }
+    </style>
+    <style id="matches-style">
+      .play-order {
+        flex: 1;
+        overflow-y: auto;
+        min-height: 0;
+        margin-top: 10px;
+      }
+
+      .matches-table {
+        border-collapse: collapse;
+        margin: 0 auto;
+        background: #FFFFFF; /* Web-safe white */
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        width: 100%;
+        font-size: 18px;
+      }
+
+      .matches-table th,
+      .matches-table td {
+        padding: 8px 6px;
+        text-align: left;
+        border-bottom: 1px solid #CCCCCC; /* Web-safe light gray */
+      }
+
+      .matches-table th {
+        background-color: #CCCCCC; /* Web-safe light gray */
+        font-weight: bold;
+        font-size: 20px;
+        position: sticky;
+        top: 0;
+      }
+
+      .matches-table tr:hover {
+        background-color: #FFFFFF; /* Web-safe white */
+      }
+
+      .delete-btn {
+        background: #FF3333; /* Web-safe red */
+        color: #FFFFFF; /* Web-safe white */
+        border: none;
+        font-size: 20px;
+        font-weight: bold;
+        margin: 0;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        min-width: 35px;
+      }
+
+      .delete-btn:hover {
+        background: #CC0000; /* Web-safe darker red */
+      }
+    </style>
+    <style id="next-game-style">
+      #next-game {
+        background: #FFFFFF;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        margin-top: 20px;
+        margin-bottom: 20px;
+        border: 3px solid #3366CC;
+        flex-shrink: 0;
+      }
+
+      #next-game h2 {
+        margin: 0 0 15px 0;
+        font-size: 28px;
+        text-align: center;
+        color: #333333;
+      }
+
+      #next-game a {
+        transition: all 0.3s ease;
+      }
+
+      #next-game a:hover {
+        background: #66FF99 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3) !important;
+      }
+
+      .game-display {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .game-teams {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        width: 100%;
+        gap: 20px;
+      }
+
+      .game-team {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 15px;
+        background: #CCCCCC;
+        border-radius: 10px;
+        min-width: 200px;
+        border: 4px solid #999999;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      .game-team.team1 {
+        background: #FFCCCC; /* Light red/pink */
+        border-color: #FF6666; /* Red border */
+      }
+
+      .game-team.team2 {
+        background: #CCCCFF; /* Light blue */
+        border-color: #6666FF; /* Blue border */
+      }
+
+      .game-team-name {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 15px;
+        color: #333333;
+      }
+
+      .game-team-score {
+        font-size: 48px;
+        font-weight: bold;
+        color: #333333;
+        margin: 10px 0;
+        font-family: 'Courier New', monospace;
+      }
+
+      .game-score-controls {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .game-score-controls button {
+        padding: 12px 20px;
+        font-size: 24px;
+        font-weight: bold;
+        min-width: 60px;
+        background: #3366CC;
+        color: #FFFFFF;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .game-score-controls button:hover {
+        background: #3399FF;
+      }
+
+      .team1 .game-score-controls button {
+        background: #FF6666; /* Red to match team1 */
+      }
+
+      .team1 .game-score-controls button:hover {
+        background: #FF9999; /* Lighter red on hover */
+      }
+
+      .team2 .game-score-controls button {
+        background: #6666FF; /* Blue to match team2 */
+      }
+
+      .team2 .game-score-controls button:hover {
+        background: #9999FF; /* Lighter blue on hover */
+      }
+
+      .game-vs {
+        font-size: 32px;
+        font-weight: bold;
+        color: #666666;
+        margin: 0 10px;
+      }
+
+      .complete-game-btn {
+        margin-top: 15px;
+        padding: 14px 40px;
+        font-size: 22px;
+        font-weight: bold;
+        background: #33CC66;
+        color: #FFFFFF;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      .complete-game-btn:hover {
+        background: #66FF99;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+      }
+
+      .current-game-row {
+        background-color: #FFFF99 !important;
+        font-weight: bold;
+      }
+
+      .completed-game-row {
+        opacity: 0.6;
+      }
+    </style>
+    <style id="trophy-overlay-style">
+      #trophy-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #trophy-overlay.show {
+        display: flex;
+      }
+
+      .trophy-container {
+        background: #FFFFFF;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        max-width: 800px;
+        width: 90%;
+        text-align: center;
+      }
+
+      .trophy-title {
+        font-size: 48px;
+        font-weight: bold;
+        color: #333333;
+        margin-bottom: 30px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .podium {
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        gap: 20px;
+        margin: 40px 0;
+        height: 300px;
+      }
+
+      .podium-place {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+      }
+
+      .podium-place.first {
+        order: 2;
+      }
+
+      .podium-place.second {
+        order: 1;
+      }
+
+      .podium-place.third {
+        order: 3;
+      }
+
+      .podium-base {
+        width: 180px;
+        border-radius: 10px 10px 0 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 20px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      .podium-base.gold {
+        background: linear-gradient(180deg, #FFCC00 0%, #FF9900 100%);
+        height: 200px;
+        border: 4px solid #FF9900;
+      }
+
+      .podium-base.silver {
+        background: linear-gradient(180deg, #CCCCCC 0%, #999999 100%);
+        height: 150px;
+        border: 4px solid #999999;
+      }
+
+      .podium-base.bronze {
+        background: linear-gradient(180deg, #CC9966 0%, #996633 100%);
+        height: 120px;
+        border: 4px solid #996633;
+      }
+
+      .trophy-icon {
+        font-size: 80px;
+        margin-bottom: 15px;
+        filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.3));
+      }
+
+      .medal-icon {
+        font-size: 60px;
+        margin-bottom: 10px;
+        filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.3));
+      }
+
+      .team-name-podium {
+        font-size: 28px;
+        font-weight: bold;
+        color: #333333;
+        margin-bottom: 10px;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+      }
+
+      .team-score-podium {
+        font-size: 36px;
+        font-weight: bold;
+        color: #333333;
+        font-family: 'Courier New', monospace;
+      }
+
+      .close-trophy-btn {
+        margin-top: 30px;
+        padding: 15px 40px;
+        font-size: 24px;
+        font-weight: bold;
+        background: #3366CC;
+        color: #FFFFFF;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      .close-trophy-btn:hover {
+        background: #3399FF;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grid">
+      <!-- <header><h1>ROBOT WARS</h1></header> -->
+
+      <aside class="sidebar-left">
+        <div id="rankings"></div>
+        <div class="play-order">
+          <table class="matches-table">
+            <thead>
+              <tr>
+                <th>Game #</th>
+                <th>Team 1</th>
+                <th>Team 2</th>
+                <th>Score</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Match rows will be generated by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </aside>
+
+      <article>
+        <div id="controls">
+          <div id="timers">
+            <div id="timer1" class="timer">03:00</div>
+            <div id="timer1-controls" class="timer-controls">
+              <button onclick="startTimer(1)">Start</button>
+              <button onclick="stopTimer(1)">Pause</button>
+              <button onclick="restartTimer(1, 180)">Restart</button>
+            </div>
+            <div id="timer2" class="timer hide">00:45</div>
+            <div id="timer2-controls" class="timer-controls hide">
+              <button onclick="startTimer(2)">Start</button>
+              <button onclick="stopTimer(2)">Pause</button>
+              <button onclick="restartTimer(2, 45)">Restart</button>
+            </div>
+            <div id="timer3" class="timer hide">00:15</div>
+            <div id="timer3-controls" class="timer-controls hide">
+              <button onclick="startTimer(3)">Start</button>
+              <button onclick="stopTimer(3)">Pause</button>
+              <button onclick="restartTimer(3, 15)">Restart</button>
+            </div>
+          </div>
+          <div id="next-game">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+              <h2 style="margin: 0;">Currently Playing</h2>
+              <a href="rules.html" target="_blank" style="padding: 8px 16px; font-size: 18px; font-weight: bold; background: #33CC66; color: #FFFFFF; text-decoration: none; border-radius: 6px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); transition: all 0.3s ease;">📖 Rules</a>
+            </div>
+            <div class="game-display" id="game-display">
+              <!-- Game display will be populated by JavaScript -->
+            </div>
+          </div>
+          <div class="bottom-row" id="bottom-row">
+            <button onclick="showTimer(2)">45 Second Timer</button>
+            <button onclick="showTimer(3)">15 Second Timer</button>
+            <button onclick="playBeep()">Beep Sound</button>
+            <button onclick="stopSounds()">Finish Sound</button>
+          </div>
+          <div class="advanced-toggle-btn">
+            <button onclick="toggleAdvanced()">Advanced</button>
+          </div>
+          <div id="teams">
+            <!-- Team entries will be generated by JavaScript -->
+          </div>
+        </div>
+      </article>
+
+      <!-- Trophy Overlay -->
+      <div id="trophy-overlay">
+        <div class="trophy-container">
+          <div class="trophy-title">🏆 Tournament Complete! 🏆</div>
+          <div class="podium" id="podium">
+            <!-- Podium will be populated by JavaScript -->
+          </div>
+          <button class="close-trophy-btn" onclick="closeTrophyOverlay()">Close</button>
+        </div>
+      </div>
+
+      <footer>
+        <div id="sounds">
+          <audio id="beepSound">
+            <source src="beep.mp3" type="audio/mpeg" />
+          </audio>
+          <audio id="offSound">
+            <source src="powerdown.mp3" type="audio/mpeg" />
+          </audio>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      function deleteRow(btn) {
+        const row = btn.closest("tr");
+        row.remove();
+      }
+
+      function changeScore(button, delta) {
+        const input = button.parentElement.querySelector("input");
+        input.value = parseInt(input.value) + delta;
+        getRankings();
+      }
+
+      function getRankings() {
+        const teams = Array.from(document.querySelectorAll(".team")).map(
+          (team) => {
+            return {
+              name: team.getAttribute("data-team"),
+              score: parseInt(team.querySelector("input").value),
+            };
+          }
+        );
+
+        teams.sort((a, b) => b.score - a.score);
+
+        const rankings = document.getElementById("rankings");
+        rankings.innerHTML = `
+          <div class="rules-link-header">
+            <a href="rules.html" target="_blank">📖 View Rules</a>
+          </div>
+          <h2>Rankings</h2>
+        `;
+        teams.forEach((team, index) => {
+          const rankClass = index < 5 ? `ranking-${index + 1}` : 'ranking-5';
+          rankings.innerHTML += `<p class='${rankClass}'>${
+            index + 1
+          }. ${team.name}: ${team.score} points</p>`;
+        });
+      }
+      // getRankings();
+
+      let timers = [
+        { id: 1, timeLeft: 180, time: 180, running: false, interval: null },
+        { id: 2, timeLeft: 45, time: 45, running: false, interval: null },
+        { id: 3, timeLeft: 15, time: 15, running: false, interval: null },
+      ];
+
+      function updateTimerDisplay(timerId) {
+        const beepSound = document.getElementById("beepSound");
+        const offSound = document.getElementById("offSound");
+
+        const timer = timers.find((t) => t.id === timerId);
+        const minutes = Math.floor(timer.timeLeft / 60)
+          .toString()
+          .padStart(2, "0");
+        const seconds = (timer.timeLeft % 60).toString().padStart(2, "0");
+
+        const timerElement = document.getElementById(`timer${timerId}`);
+        // Remove all color classes first
+        timerElement.classList.remove("red", "yellow", "green");
+        
+        if (
+          (timer.time === 180 && timer.timeLeft <= 30) ||
+          (timer.time === 45 && timer.timeLeft <= 10) ||
+          (timer.time === 15 && timer.timeLeft <= 5)
+        ) {
+          timerElement.classList.add("red");
+          beepSound.play();
+        } else if (
+          (timer.time === 180 && timer.timeLeft <= 60) ||
+          (timer.time === 45 && timer.timeLeft <= 20) ||
+          (timer.time === 15 && timer.timeLeft <= 10)
+        ) {
+          timerElement.classList.add("yellow");
+        } else {
+          timerElement.classList.add("green");
+        }
+        if (timer.timeLeft === 0) {
+          offSound.play();
+        }
+
+        document.getElementById(
+          `timer${timerId}`
+        ).textContent = `${minutes}:${seconds}`;
+      }
+
+      function startTimer(timerId) {
+        const timer = timers.find((t) => t.id === timerId);
+        if (!timer.running) {
+          timer.running = true;
+          timer.interval = setInterval(() => {
+            if (timer.timeLeft > 0) {
+              timer.timeLeft--;
+              updateTimerDisplay(timerId);
+            } else {
+              clearInterval(timer.interval);
+              timer.running = false;
+            }
+          }, 1000);
+        }
+      }
+
+      function stopTimer(timerId) {
+        const timer = timers.find((t) => t.id === timerId);
+        clearInterval(timer.interval);
+        timer.running = false;
+      }
+
+      function restartTimer(timerId, initialTime) {
+        const timer = timers.find((t) => t.id === timerId);
+        stopTimer(timerId);
+        timer.timeLeft = initialTime;
+        updateTimerDisplay(timerId);
+      }
+
+      function showTimer(timerId) {
+        const timer = document.getElementById(`timer${timerId}`);
+        const timerControls = document.getElementById(
+          `timer${timerId}-controls`
+        );
+        if (timer.classList.contains("hide")) {
+          timer.classList.remove("hide");
+          timerControls.classList.remove("hide");
+        } else {
+          timer.classList.add("hide");
+          timerControls.classList.add("hide");
+        }
+      }
+
+      function playBeep() {
+        const beepSound = document.getElementById("beepSound");
+        beepSound.play();
+      }
+
+      function stopSounds() {
+        // const beepSound = document.getElementById("beepSound");
+        const offSound = document.getElementById("offSound");
+        offSound.play();
+      }
+
+      function toggleAdvanced() {
+        const teamsSection = document.getElementById("teams");
+        const bottomRow = document.getElementById("bottom-row");
+        
+        if (teamsSection) {
+          teamsSection.classList.toggle("show");
+        }
+        
+        if (bottomRow) {
+          bottomRow.classList.toggle("show");
+        }
+      }
+
+      timers.forEach((timer) => updateTimerDisplay(timer.id));
+    </script>
+
+    <script>
+      async function loadTeams() {
+        try {
+          const response = await fetch("teams.json");
+          if (!response.ok) {
+            throw new Error(`Failed to load teams.json: ${response.statusText}`);
+          }
+          const teamNames = await response.json();
+          return teamNames;
+        } catch (error) {
+          console.error("Error loading teams:", error);
+          // Fallback to default teams if JSON file can't be loaded
+          return [
+            "Team Name - 1",
+            "Team Name - 2",
+            "Team Name - 3"
+          ];
+        }
+      }
+
+      function populateTeamsSection(teams) {
+        const teamsContainer = document.getElementById("teams");
+        if (!teamsContainer) return;
+        teamsContainer.innerHTML = "<h2>Teams & Scores</h2>"; // Add heading
+
+        teams.forEach((teamName) => {
+          const teamDiv = document.createElement("div");
+          teamDiv.classList.add("team");
+          teamDiv.setAttribute("data-team", teamName);
+
+          teamDiv.innerHTML = `
+            ${teamName}: <button onclick="changeScore(this, -1)">-</button>
+            <input type="number" value="0" readonly />
+            <button onclick="changeScore(this, 1)">+</button>
+          `;
+          teamsContainer.appendChild(teamDiv);
+        });
+      }
+
+      let allMatches = [];
+      let currentGameIndex = 0;
+      let gameScores = {}; // Store scores for each game: {gameIndex: {team1: score, team2: score}}
+
+      function generateMatches(teams) {
+        const matches = [];
+        for (let i = 0; i < teams.length; i++) {
+          for (let j = i + 1; j < teams.length; j++) {
+            matches.push({ 
+              team1: teams[i], 
+              team2: teams[j],
+              completed: false
+            });
+          }
+        }
+        return matches;
+      }
+
+      function scheduleMatchesWithBreaks(matches) {
+        if (matches.length === 0) return matches;
+        
+        const scheduled = [];
+        const remaining = [...matches];
+        const lastPlayed = {}; // Track when each team last played (by index)
+        
+        // Initialize lastPlayed for all teams
+        matches.forEach(match => {
+          if (!lastPlayed[match.team1]) lastPlayed[match.team1] = -1;
+          if (!lastPlayed[match.team2]) lastPlayed[match.team2] = -1;
+        });
+
+        while (remaining.length > 0) {
+          let bestMatch = null;
+          let bestScore = -1;
+          let bestIndex = -1;
+
+          // Find the match where both teams have the longest break
+          for (let i = 0; i < remaining.length; i++) {
+            const match = remaining[i];
+            const team1LastPlayed = lastPlayed[match.team1];
+            const team2LastPlayed = lastPlayed[match.team2];
+            
+            // Calculate break score: minimum gap between the two teams' last games
+            const team1Gap = scheduled.length - team1LastPlayed;
+            const team2Gap = scheduled.length - team2LastPlayed;
+            const minGap = Math.min(team1Gap, team2Gap);
+            
+            // Prefer matches where both teams haven't played recently
+            // Score = minimum gap (higher is better)
+            if (minGap > bestScore) {
+              bestScore = minGap;
+              bestMatch = match;
+              bestIndex = i;
+            }
+          }
+
+          // If no good break found, just take the first available
+          if (!bestMatch) {
+            bestMatch = remaining[0];
+            bestIndex = 0;
+          }
+
+          // Add the best match to scheduled
+          scheduled.push(bestMatch);
+          remaining.splice(bestIndex, 1);
+          
+          // Update last played for both teams
+          lastPlayed[bestMatch.team1] = scheduled.length - 1;
+          lastPlayed[bestMatch.team2] = scheduled.length - 1;
+        }
+
+        return scheduled;
+      }
+
+      function populateMatchesTable(matches) {
+        const matchesTableBody = document.querySelector(".matches-table tbody");
+        if (!matchesTableBody) return;
+        matchesTableBody.innerHTML = ""; // Clear existing hardcoded matches
+
+        matches.forEach((match, index) => {
+          const row = matchesTableBody.insertRow();
+          if (index === currentGameIndex && !match.completed) {
+            row.classList.add("current-game-row");
+          }
+          if (match.completed) {
+            row.classList.add("completed-game-row");
+          }
+          
+          row.insertCell().textContent = index + 1; // Game #
+          row.insertCell().textContent = match.team1;
+          row.insertCell().textContent = match.team2;
+          
+          const scoreCell = row.insertCell();
+          if (match.completed && gameScores[index]) {
+            scoreCell.textContent = `${gameScores[index].team1} - ${gameScores[index].team2}`;
+          } else {
+            scoreCell.textContent = "-";
+          }
+
+          const actionCell = row.insertCell();
+          const deleteButton = document.createElement("button");
+          deleteButton.classList.add("delete-btn");
+          deleteButton.innerHTML = "×";
+          deleteButton.onclick = function () {
+            deleteRow(this);
+          };
+          actionCell.appendChild(deleteButton);
+        });
+      }
+
+      function updateNextGameDisplay() {
+        const gameDisplay = document.getElementById("game-display");
+        if (!gameDisplay || allMatches.length === 0) return;
+
+        // Find next incomplete game
+        let nextGame = null;
+        let nextGameIndex = -1;
+        for (let i = 0; i < allMatches.length; i++) {
+          if (!allMatches[i].completed) {
+            nextGame = allMatches[i];
+            nextGameIndex = i;
+            break;
+          }
+        }
+
+        if (!nextGame) {
+          gameDisplay.innerHTML = "<p style='font-size: 24px; color: #666666;'>All games completed!</p>";
+          return;
+        }
+
+        currentGameIndex = nextGameIndex;
+        
+        // Initialize scores if not set
+        if (!gameScores[nextGameIndex]) {
+          gameScores[nextGameIndex] = {
+            team1: 0,
+            team2: 0
+          };
+        }
+
+        const scores = gameScores[nextGameIndex];
+
+        gameDisplay.innerHTML = `
+          <div class="game-teams">
+            <div class="game-team team1">
+              <div class="game-team-name">${nextGame.team1}</div>
+              <div class="game-team-score" id="game-score-team1-${nextGameIndex}">${scores.team1}</div>
+              <div class="game-score-controls">
+                <button onclick="updateGameScore(${nextGameIndex}, 'team1', -1)">-</button>
+                <button onclick="updateGameScore(${nextGameIndex}, 'team1', 1)">+</button>
+              </div>
+            </div>
+            <div class="game-vs">VS</div>
+            <div class="game-team team2">
+              <div class="game-team-name">${nextGame.team2}</div>
+              <div class="game-team-score" id="game-score-team2-${nextGameIndex}">${scores.team2}</div>
+              <div class="game-score-controls">
+                <button onclick="updateGameScore(${nextGameIndex}, 'team2', -1)">-</button>
+                <button onclick="updateGameScore(${nextGameIndex}, 'team2', 1)">+</button>
+              </div>
+            </div>
+          </div>
+          <button class="complete-game-btn" onclick="completeCurrentGame()">Complete Game</button>
+        `;
+
+        // Update matches table highlighting
+        populateMatchesTable(allMatches);
+      }
+
+      function updateGameScore(gameIndex, team, delta) {
+        if (!gameScores[gameIndex]) {
+          gameScores[gameIndex] = { team1: 0, team2: 0 };
+        }
+        
+        gameScores[gameIndex][team] = Math.max(0, gameScores[gameIndex][team] + delta);
+        
+        // Update display
+        const scoreElement = document.getElementById(`game-score-${team}-${gameIndex}`);
+        if (scoreElement) {
+          scoreElement.textContent = gameScores[gameIndex][team];
+        }
+
+        // Update overall team scores and rankings in real-time
+        updateAllTeamScores();
+      }
+
+      function updateAllTeamScores() {
+        // Reset all team scores to 0
+        document.querySelectorAll('.team input').forEach(input => {
+          input.value = 0;
+        });
+
+        // Sum up scores from all games (both completed and in-progress)
+        allMatches.forEach((match, index) => {
+          if (gameScores[index]) {
+            const team1Input = Array.from(document.querySelectorAll('.team')).find(
+              team => team.getAttribute('data-team') === match.team1
+            )?.querySelector('input');
+            const team2Input = Array.from(document.querySelectorAll('.team')).find(
+              team => team.getAttribute('data-team') === match.team2
+            )?.querySelector('input');
+
+            if (team1Input) {
+              team1Input.value = parseInt(team1Input.value || 0) + gameScores[index].team1;
+            }
+            if (team2Input) {
+              team2Input.value = parseInt(team2Input.value || 0) + gameScores[index].team2;
+            }
+          }
+        });
+
+        // Update rankings display
+        getRankings();
+      }
+
+      function completeCurrentGame() {
+        if (currentGameIndex >= 0 && currentGameIndex < allMatches.length) {
+          allMatches[currentGameIndex].completed = true;
+          updateNextGameDisplay();
+          // Scores are already updated in real-time, just refresh display
+          updateAllTeamScores();
+          
+          // Check if all games are completed
+          const allCompleted = allMatches.every(match => match.completed);
+          if (allCompleted) {
+            setTimeout(() => {
+              showTrophyOverlay();
+            }, 500); // Small delay for better UX
+          }
+        }
+      }
+
+      function showTrophyOverlay() {
+        // Get top 3 teams
+        const teams = Array.from(document.querySelectorAll(".team")).map(
+          (team) => {
+            return {
+              name: team.getAttribute("data-team"),
+              score: parseInt(team.querySelector("input").value),
+            };
+          }
+        );
+
+        teams.sort((a, b) => b.score - a.score);
+        const top3 = teams.slice(0, 3);
+
+        const podium = document.getElementById("podium");
+        if (!podium) return;
+
+        podium.innerHTML = "";
+
+        // Create podium places in order: 2nd (left), 1st (center), 3rd (right)
+        const places = [];
+        
+        if (top3.length >= 2) {
+          places.push({ team: top3[1], medal: "silver", icon: "🥈", class: "second" });
+        }
+        if (top3.length >= 1) {
+          places.push({ team: top3[0], medal: "gold", icon: "🏆", class: "first" });
+        }
+        if (top3.length >= 3) {
+          places.push({ team: top3[2], medal: "bronze", icon: "🥉", class: "third" });
+        }
+
+        places.forEach((place) => {
+          const podiumPlace = document.createElement("div");
+          podiumPlace.className = `podium-place ${place.class}`;
+          
+          podiumPlace.innerHTML = `
+            <div class="podium-base ${place.medal}">
+              <div class="${place.medal === 'gold' ? 'trophy-icon' : 'medal-icon'}">${place.icon}</div>
+              <div class="team-name-podium">${place.team.name}</div>
+              <div class="team-score-podium">${place.team.score} pts</div>
+            </div>
+          `;
+
+          podium.appendChild(podiumPlace);
+        });
+
+        // Show overlay
+        const overlay = document.getElementById("trophy-overlay");
+        if (overlay) {
+          overlay.classList.add("show");
+        }
+      }
+
+      function closeTrophyOverlay() {
+        const overlay = document.getElementById("trophy-overlay");
+        if (overlay) {
+          overlay.classList.remove("show");
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        const teamNames = await loadTeams();
+        populateTeamsSection(teamNames);
+        const unscheduledMatches = generateMatches(teamNames);
+        allMatches = scheduleMatchesWithBreaks(unscheduledMatches);
+        populateMatchesTable(allMatches);
+        updateNextGameDisplay();
+        updateAllTeamScores(); // Initialize team scores and rankings
+      });
+    </script>
+  </body>
+</html>

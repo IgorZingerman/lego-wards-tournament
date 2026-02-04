@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Team Rankings</title>
+    <style>
+      .team {
+        margin-bottom: 10px;
+      }
+      .team input {
+        width: 50px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="teams">
+      <div class="team" data-team="Mango">
+        Mango: <button onclick="changeScore(this, -1)">-</button>
+        <input type="number" value="0" readonly />
+        <button onclick="changeScore(this, 1)">+</button>
+      </div>
+      <div class="team" data-team="Team Splinter">
+        Team Splinter: <button onclick="changeScore(this, -1)">-</button>
+        <input type="number" value="0" readonly />
+        <button onclick="changeScore(this, 1)">+</button>
+      </div>
+      <div class="team" data-team="Chopped Chin">
+        Chopped Chin: <button onclick="changeScore(this, -1)">-</button>
+        <input type="number" value="0" readonly />
+        <button onclick="changeScore(this, 1)">+</button>
+      </div>
+      <div class="team" data-team="Low Taper Fades">
+        Low Taper Fades: <button onclick="changeScore(this, -1)">-</button>
+        <input type="number" value="0" readonly />
+        <button onclick="changeScore(this, 1)">+</button>
+      </div>
+      <div class="team" data-team="The Chill Guys">
+        The Chill Guys: <button onclick="changeScore(this, -1)">-</button>
+        <input type="number" value="0" readonly />
+        <button onclick="changeScore(this, 1)">+</button>
+      </div>
+    </div>
+    <button onclick="getRankings()">Get Rankings</button>
+
+    <script>
+      function changeScore(button, delta) {
+        const input = button.parentElement.querySelector("input");
+        input.value = parseInt(input.value) + delta;
+      }
+
+      function getRankings() {
+        const teams = Array.from(document.querySelectorAll(".team")).map(
+          (team) => {
+            return {
+              name: team.getAttribute("data-team"),
+              score: parseInt(team.querySelector("input").value),
+            };
+          }
+        );
+
+        teams.sort((a, b) => b.score - a.score);
+
+        const rankings = document.getElementById("rankings");
+        rankings.innerHTML = "<h2>Rankings</h2>";
+        teams.forEach((team, index) => {
+          rankings.innerHTML += `<p>${index + 1}. ${team.name}: ${
+            team.score
+          } points</p>`;
+        });
+      }
+    </script>
+  </body>
+</html>

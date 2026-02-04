@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lego Wars Tournament Rules</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #CCCCCC;
+        color: #333333;
+        font-size: 22px;
+        line-height: 1.8;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+        background: #FFFFFF;
+        min-height: 100vh;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 30px 20px;
+        background: linear-gradient(135deg, #3366CC 0%, #3399FF 100%);
+        border-radius: 15px;
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+      }
+
+      .header h1 {
+        font-size: 56px;
+        font-weight: bold;
+        color: #FFFFFF;
+        margin: 0 0 20px 0;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .back-button {
+        display: inline-block;
+        padding: 14px 35px;
+        font-size: 22px;
+        font-weight: bold;
+        background: #FFFFFF;
+        color: #3366CC;
+        text-decoration: none;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+      }
+
+      .back-button:hover {
+        background: #CCCCCC;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+      }
+
+      .content-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 25px;
+        margin-bottom: 40px;
+      }
+
+      .section {
+        background: #FFFFFF;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        border-top: 6px solid #3366CC;
+      }
+
+      .section h2 {
+        font-size: 42px;
+        font-weight: bold;
+        color: #333333;
+        margin: 0 0 25px 0;
+        padding-bottom: 15px;
+        border-bottom: 3px solid #CCCCCC;
+      }
+
+      .section h3 {
+        font-size: 32px;
+        font-weight: bold;
+        color: #333333;
+        margin: 30px 0 20px 0;
+        padding-left: 15px;
+        border-left: 5px solid #3366CC;
+      }
+
+      .section p {
+        font-size: 22px;
+        margin: 15px 0;
+        line-height: 1.8;
+      }
+
+      .section ul, .section ol {
+        margin: 20px 0;
+        padding-left: 40px;
+      }
+
+      .section li {
+        margin: 15px 0;
+        font-size: 22px;
+        line-height: 1.8;
+      }
+
+      .section strong {
+        color: #000000;
+        font-weight: bold;
+        font-size: 24px;
+      }
+
+      .scoring-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 25px 0;
+        background: #FFFFFF;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .scoring-table th {
+        background: #3366CC;
+        color: #FFFFFF;
+        padding: 20px;
+        font-size: 28px;
+        font-weight: bold;
+        text-align: left;
+      }
+
+      .scoring-table td {
+        padding: 18px 20px;
+        font-size: 22px;
+        border-bottom: 2px solid #CCCCCC;
+      }
+
+      .scoring-table tr:last-child td {
+        border-bottom: none;
+      }
+
+      .scoring-table tr:hover {
+        background: #CCCCCC;
+      }
+
+      .highlight-box {
+        background: #FFCCCC;
+        border: 4px solid #FF6666;
+        border-radius: 10px;
+        padding: 25px;
+        margin: 25px 0;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      }
+
+      .highlight-box h3 {
+        margin-top: 0;
+        color: #CC0000;
+        border-left: none;
+        padding-left: 0;
+      }
+
+      .info-box {
+        background: #CCCCFF;
+        border: 4px solid #6666FF;
+        border-radius: 10px;
+        padding: 25px;
+        margin: 25px 0;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      }
+
+      .info-box h3 {
+        margin-top: 0;
+        color: #0000CC;
+        border-left: none;
+        padding-left: 0;
+      }
+
+      .rule-number {
+        display: inline-block;
+        width: 50px;
+        height: 50px;
+        background: #3366CC;
+        color: #FFFFFF;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 50px;
+        font-size: 28px;
+        font-weight: bold;
+        margin-right: 15px;
+        vertical-align: middle;
+      }
+
+      .footer {
+        text-align: center;
+        margin-top: 50px;
+        padding: 30px 20px;
+        background: #CCCCCC;
+        border-radius: 12px;
+        color: #333333;
+      }
+
+      .footer p {
+        font-size: 20px;
+        font-style: italic;
+        margin-bottom: 20px;
+      }
+
+      .key-point {
+        background: #FFFF99;
+        border-left: 6px solid #FFCC00;
+        padding: 15px 20px;
+        margin: 15px 0;
+        border-radius: 5px;
+        font-weight: bold;
+      }
+
+      @media (min-width: 1200px) {
+        .content-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        
+        .section.full-width {
+          grid-column: 1 / -1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🏆 Lego Wars Tournament Rules 🏆</h1>
+        <a href="index.html" class="back-button">← Back to Tournament</a>
+      </div>
+
+      <div class="content-grid">
+        <div class="section">
+          <h2>Match Structure</h2>
+          
+          <div class="key-point">
+            ⏱️ Each match: 3 rounds in 3 minutes total
+          </div>
+          
+          <h3>Basic Match Format</h3>
+          <ul>
+            <li><strong>Duration</strong>: One match consists of 3 rounds within a total time of <strong>3 minutes</strong></li>
+            <li><strong>Time Extension</strong>: Judges may extend the time limit if needed</li>
+            <li><strong>Winning Condition</strong>: The team who wins <strong>two rounds</strong> (receives two points) first, within the time limit, wins the match</li>
+          </ul>
+
+          <h3>Point System</h3>
+          <ul>
+            <li>A team receives <strong>1 point</strong> when they win a round</li>
+            <li>The first team to reach <strong>2 points</strong> wins the match</li>
+          </ul>
+
+          <h3>Time Limit Scenarios</h3>
+          <ul>
+            <li>If the time limit is reached before either team gets 2 points:
+              <ul>
+                <li>If one team has <strong>1 point</strong>, that team wins</li>
+                <li>If neither team has a point, proceed to extended match</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h2>Extended Match</h2>
+          <p>If the match is not won by either team within the time limit:</p>
+          
+          <div class="key-point">
+            ⚡ Extended match: 1 minute, first point wins
+          </div>
+          
+          <ul>
+            <li><strong>Extended Match</strong>: A <strong>1-minute match</strong> may be fought
+              <ul>
+                <li>The team who receives the <strong>first point</strong> wins</li>
+              </ul>
+            </li>
+            <li><strong>Alternative</strong>: The winner/loser may be decided by <strong>judges</strong></li>
+          </ul>
+        </div>
+
+        <div class="section full-width">
+          <h2>Tournament Scoring</h2>
+          <p style="text-align: center; font-size: 24px; margin-bottom: 25px;">Points awarded for match results:</p>
+          <table class="scoring-table">
+            <thead>
+              <tr>
+                <th>Result</th>
+                <th>Points</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Win</strong></td>
+                <td><strong style="color: #33CC66; font-size: 26px;">3 points</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Tie</strong></td>
+                <td><strong style="color: #FFCC00; font-size: 26px;">1 point</strong> (each team)</td>
+              </tr>
+              <tr>
+                <td><strong>Loss</strong></td>
+                <td><strong style="color: #FF6666; font-size: 26px;">0 points</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="section full-width">
+          <h2>Match Stoppage & Rematch Conditions</h2>
+          <p style="font-size: 24px; margin-bottom: 30px;">A match shall be stopped and a rematch started under the following conditions:</p>
+
+          <div class="highlight-box">
+            <h3><span class="rule-number">1</span>Robot Entanglement or Orbiting</h3>
+            <ul style="margin-top: 15px;">
+              <li><strong>Condition</strong>: Robots are entangled or orbiting each other with <strong>no perceivable progress</strong> for <strong>15 seconds</strong></li>
+              <li><strong>Judge Discretion</strong>: If progress is unclear, the judge can extend the time limit for observable progress up to <strong>30 seconds</strong></li>
+            </ul>
+          </div>
+
+          <div class="highlight-box">
+            <h3><span class="rule-number">2</span>No Progress or Stopped Movement</h3>
+            <ul style="margin-top: 15px;">
+              <li><strong>Condition</strong>: Both robots move without making progress, or stop and stay stopped for <strong>10 seconds</strong> without touching each other</li>
+              <li><strong>Special Case</strong>: If one robot stops its movement first:
+                <ul>
+                  <li>After 10 seconds, it will be declared as <strong>not having the will to fight</strong></li>
+                  <li>The opponent shall receive a point, even if the opponent also stops</li>
+                </ul>
+              </li>
+              <li><strong>Judge Discretion</strong>: If both robots are moving and progress is unclear, the judge can extend the time limit up to <strong>30 seconds</strong></li>
+            </ul>
+          </div>
+
+          <div class="info-box">
+            <h3><span class="rule-number">3</span>Simultaneous Ring Out</h3>
+            <ul style="margin-top: 15px;">
+              <li><strong>Condition</strong>: Both robots touch the outside of the ring at <strong>about the same time</strong></li>
+              <li><strong>Action</strong>: If it cannot be determined which touched first, a <strong>rematch is called</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <p><em>These rules ensure fair play and clear decision-making during Lego Wars tournaments.</em></p>
+        <a href="index.html" class="back-button">← Back to Tournament</a>
+      </div>
+    </div>
+  </body>
+</html>
